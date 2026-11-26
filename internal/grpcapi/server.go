@@ -49,7 +49,6 @@ func (s *Server) Serve() error {
 	if err != nil {
 		return fmt.Errorf("listen grpc %s: %w", s.address, err)
 	}
-	defer listener.Close()
 	if err := s.server.Serve(listener); err != nil && !errors.Is(err, grpc.ErrServerStopped) {
 		return fmt.Errorf("serve grpc %s: %w", s.address, err)
 	}
@@ -103,14 +102,14 @@ func (s *metricsService) UpdateMetrics(ctx context.Context, request *metricspb.U
 		if metric == nil {
 			return nil, status.Error(codes.InvalidArgument, "metric is missing")
 		}
-		command := metricsapp.UpdateCommand{Name: metric.Id}
-		switch metric.Type {
+		command := metricsapp.UpdateCommand{Name: metric.GetId()}
+		switch metric.GetType() {
 		case metricspb.Metric_GAUGE:
 			command.MetricType = string(metrics.MetricTypeGauge)
-			command.Value = strconv.FormatFloat(metric.Value, 'g', -1, 64)
+			command.Value = strconv.FormatFloat(metric.GetValue(), 'g', -1, 64)
 		case metricspb.Metric_COUNTER:
 			command.MetricType = string(metrics.MetricTypeCounter)
-			command.Value = strconv.FormatInt(metric.Delta, 10)
+			command.Value = strconv.FormatInt(metric.GetDelta(), 10)
 		default:
 			return nil, status.Error(codes.InvalidArgument, "invalid metric type")
 		}
