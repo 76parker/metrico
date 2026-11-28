@@ -49,6 +49,11 @@ func (s *Server) Serve() error {
 	if err != nil {
 		return fmt.Errorf("listen grpc %s: %w", s.address, err)
 	}
+	return s.ServeListener(listener)
+}
+
+// ServeListener serves requests on listener until stopped or an error occurs.
+func (s *Server) ServeListener(listener net.Listener) error {
 	if err := s.server.Serve(listener); err != nil && !errors.Is(err, grpc.ErrServerStopped) {
 		return fmt.Errorf("serve grpc %s: %w", s.address, err)
 	}
